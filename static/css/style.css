@@ -1,0 +1,99 @@
+/* 通用样式 - API首页 */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body { 
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    color: #e0e0e0;
+    min-height: 100vh;
+    padding: 40px 20px;
+}
+
+.container { max-width: 900px; margin: 0 auto; }
+
+h1 { 
+    font-size: 2.5rem; 
+    background: linear-gradient(90deg, #00d4ff, #7b2ff7);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 10px;
+}
+
+.version { color: #888; margin-bottom: 30px; }
+
+.stats-bar {
+    display: flex; 
+    gap: 20px; 
+    margin-bottom: 40px;
+}
+
+.stat-box {
+    background: rgba(255,255,255,0.05);
+    padding: 20px 30px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.1);
+}
+
+.stat-box h3 { color: #00d4ff; font-size: 2rem; }
+.stat-box p { color: #888; }
+
+.endpoint {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 15px;
+    transition: background 0.2s;
+}
+
+.endpoint:hover { background: rgba(255,255,255,0.06); }
+
+.method { 
+    display: inline-block;
+    background: #00d4ff;
+    color: #000;
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 0.85rem;
+    margin-right: 10px;
+}
+
+.path { 
+    font-family: monospace;
+    font-size: 1.1rem;
+    color: #fff;
+}
+
+.desc { color: #888; margin-top: 8px; }
+
+.params { 
+    margin-top: 10px;
+    padding: 10px;
+    background: rgba(0,0,0,0.2);
+    border-radius: 6px;
+    font-family: monospace;
+    font-size: 0.9rem;
+}
+
+a { color: #00d4ff; text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.try-btn {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 6px 16px;
+    background: #7b2ff7;
+    color: #fff;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    transition: background 0.2s;
+}
+
+.try-btn:hover { background: #9b4dff; text-decoration: none; }
+
+.footer {
+    margin-top: 40px;
+    text-align: center;
+    color: #666;
+}

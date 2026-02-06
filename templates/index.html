@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Local Proxy Pool API</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Local Proxy Pool API</h1>
+        <p class="version">Version 1.0.0</p>
+        
+        <div class="stats-bar">
+            <div class="stat-box">
+                <h3>{{ stats.total }}</h3>
+                <p>Active Proxies</p>
+            </div>
+            <div class="stat-box">
+                <h3>{{ stats.avg_latency }}ms</h3>
+                <p>Avg Latency</p>
+            </div>
+            <div class="stat-box">
+                <h3>{{ stats.countries | length }}</h3>
+                <p>Countries</p>
+            </div>
+        </div>
+
+        <h2 style="margin-bottom: 20px;">📡 API Endpoints</h2>
+        
+        <div class="endpoint">
+            <span class="method">GET</span>
+            <span class="path">/get</span>
+            <p class="desc">获取一个可用代理</p>
+            <div class="params">参数: type=(ai|crawler|social|data), country=(US|JP|DE...)</div>
+            <a href="/get?type=ai" class="try-btn">Try it →</a>
+        </div>
+        
+        <div class="endpoint">
+            <span class="method">GET</span>
+            <span class="path">/stats</span>
+            <p class="desc">获取代理池统计信息和完整代理列表</p>
+            <a href="/stats" class="try-btn">Try it →</a>
+        </div>
+        
+        <div class="endpoint">
+            <span class="method">GET</span>
+            <span class="path">/list</span>
+            <p class="desc">列出所有代理，支持按国家和延迟过滤</p>
+            <div class="params">参数: country=(US|JP|DE...), max_latency=(毫秒)</div>
+            <a href="/list" class="try-btn">Try it →</a>
+        </div>
+        
+        <div class="endpoint">
+            <span class="method">GET</span>
+            <span class="path">/dashboard</span>
+            <p class="desc">可视化监控大屏</p>
+            <a href="/dashboard" class="try-btn">Try it →</a>
+        </div>
+        
+        <div class="endpoint">
+            <span class="method">GET</span>
+            <span class="path">/scan</span>
+            <p class="desc">扫描端口发现新代理</p>
+            <div class="params">参数: start=(起始端口), end=(结束端口)</div>
+        </div>
+        
+        <div class="endpoint">
+            <span class="method">GET</span>
+            <span class="path">/reload</span>
+            <p class="desc">重新加载代理池数据</p>
+            <a href="/reload" class="try-btn">Try it →</a>
+        </div>
+        
+        <div class="endpoint">
+            <span class="method">GET</span>
+            <span class="path">/health</span>
+            <p class="desc">健康检查</p>
+            <a href="/health" class="try-btn">Try it →</a>
+        </div>
+        
+        <p class="footer">
+            Powered by Flask | <a href="/dashboard">Dashboard</a>
+        </p>
+    </div>
+</body>
+</html>

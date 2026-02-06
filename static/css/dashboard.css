@@ -1,0 +1,523 @@
+/* Dashboard 大屏样式 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #0a0a1a;
+    color: #e0e0e0;
+    padding: 30px;
+}
+
+h1 {
+    font-size: 2rem;
+    color: #00d4ff;
+    margin-bottom: 30px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.live {
+    background: #00ff88;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.3;
+    }
+}
+
+
+
+/* Dashboard Layout */
+.dashboard-top {
+    margin-bottom: 25px;
+}
+
+/* Map container */
+.map-container {
+    width: 100%;
+    min-height: 350px;
+    background: #0a0a1a;
+    border-radius: 12px;
+    border: 1px solid #2a2a4a;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    position: relative;
+    overflow: hidden;
+}
+
+#world-map {
+    width: 100%;
+    height: 180px;
+}
+
+#country-cards {
+    width: 100%;
+    height: 100%;
+    min-height: 350px;
+    background: transparent;
+    border-radius: 8px;
+    z-index: 1;
+}
+
+/* Leaflet Popup Styles */
+.leaflet-popup-content-wrapper {
+    background: linear-gradient(135deg, #0a0a1a 0%, #1a1a3a 100%);
+    border: 1px solid #00ff88;
+    color: #fff;
+    border-radius: 8px;
+}
+
+.leaflet-popup-tip {
+    background: #1a1a3a;
+    border: 1px solid #00ff88;
+}
+
+.loading-map,
+.no-data {
+    color: #888;
+    text-align: center;
+    padding: 60px 20px;
+    font-size: 0.9rem;
+}
+
+.loading-map,
+.no-data {
+    color: #888;
+    text-align: center;
+    padding: 60px 20px;
+    font-size: 0.9rem;
+}
+
+/* Old stats cards removed */
+/*.stat-card {
+    background: linear-gradient(135deg, #1a1a3e 0%, #0f0f2a 100%);
+    padding: 25px 35px;
+    border-radius: 16px;
+    border: 1px solid #2a2a5a;
+    min-width: 160px;
+}
+
+.stat-card h2 {
+    color: #00d4ff;
+    font-size: 2.5rem;
+}
+
+.stat-card p {
+    color: #888;
+    margin-top: 5px;
+    margin-top: 5px;
+}*/
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #12122a;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+th {
+    background: #1a1a4a;
+    padding: 15px;
+    text-align: left;
+    font-weight: 600;
+    color: #00d4ff;
+    border-bottom: 2px solid #2a2a6a;
+    position: relative;
+    user-select: none;
+}
+
+th.sortable {
+    cursor: pointer;
+    padding-right: 25px;
+    /* Make space for arrow */
+}
+
+th.sortable:hover {
+    background: #2a2a5a;
+    color: #fff;
+}
+
+/* Sort arrows */
+th.sortable::after {
+    content: "↕";
+    position: absolute;
+    right: 8px;
+    color: #444;
+    font-size: 0.8rem;
+}
+
+th.sortable.asc::after {
+    content: "▲";
+    color: #00ff88;
+}
+
+th.sortable.desc::after {
+    content: "▼";
+    color: #00ff88;
+}
+
+td {
+    padding: 12px 15px;
+    border-bottom: 1px solid #2a2a4a;
+}
+
+tr:hover {
+    background: #1a1a3a;
+}
+
+code {
+    background: #0a0a2a;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.9rem;
+}
+
+/* 延迟颜色 */
+.good {
+    color: #00ff88;
+    font-weight: bold;
+}
+
+.medium {
+    color: #ffcc00;
+    font-weight: bold;
+}
+
+.slow {
+    color: #ff4444;
+    font-weight: bold;
+}
+
+.fi {
+    font-size: 1.2rem;
+    margin-right: 8px;
+    border-radius: 2px;
+    box-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
+}
+
+.footer {
+    margin-top: 30px;
+    text-align: center;
+    color: #666;
+}
+
+.footer a {
+    color: #00d4ff;
+    text-decoration: none;
+}
+
+.footer a:hover {
+    text-decoration: underline;
+}
+
+.refresh-info {
+    color: #666;
+    font-size: 0.9rem;
+    margin-left: auto;
+}
+
+/* Filter Bar Styling */
+.filter-bar {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 25px;
+    background: #1a1a3e;
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid #2a2a5a;
+    flex-wrap: wrap;
+    align-items: flex-end;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.filter-group label {
+    color: #00d4ff;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.filter-group select,
+.filter-group input {
+    background: #0f0f2a;
+    border: 1px solid #2a2a5a;
+    color: #e0e0e0;
+    padding: 10px 15px;
+    border-radius: 8px;
+    min-width: 180px;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.filter-group select:focus,
+.filter-group input:focus {
+    border-color: #00d4ff;
+}
+
+.filter-status {
+    padding-bottom: 5px;
+}
+
+/* Copy Feature */
+.copyable {
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+}
+
+.copyable:hover {
+    background: #2a2a5a;
+    color: #fff;
+    box-shadow: 0 0 10px rgba(0, 212, 255, 0.2);
+}
+
+.copyable:active {
+    transform: scale(0.98);
+}
+
+/* Base style overrides for elements that are now copyable */
+code.copyable {
+    border: 1px solid transparent;
+}
+
+code.copyable:hover {
+    border-color: #00d4ff;
+}
+
+/* Toast Notification */
+#toast {
+    visibility: hidden;
+    min-width: 250px;
+    background: #00d4ff;
+    color: #000;
+    text-align: center;
+    border-radius: 8px;
+    padding: 12px;
+    position: fixed;
+    z-index: 1000;
+    left: 50%;
+    bottom: 30px;
+    transform: translateX(-50%);
+    font-weight: bold;
+    box-shadow: 0 5px 15px rgba(0, 212, 255, 0.3);
+    opacity: 0;
+    transition: opacity 0.3s, bottom 0.3s;
+}
+
+#toast.show {
+    visibility: visible;
+    opacity: 1;
+    bottom: 50px;
+}
+
+/* Test Buttons */
+.test-btn {
+    background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%);
+    border: none;
+    color: #000;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+}
+
+.test-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 15px rgba(0, 212, 255, 0.5);
+}
+
+.test-btn:disabled {
+    background: #444;
+    color: #888;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.test-all-btn {
+    background: linear-gradient(135deg, #00ff88 0%, #00cc66 100%);
+    border: none;
+    color: #000;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 0.95rem;
+    transition: all 0.2s;
+    margin-left: 15px;
+}
+
+.test-all-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+}
+
+.test-all-btn:disabled {
+    background: #444;
+    color: #888;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Loading Animation */
+.loading {
+    color: #00d4ff;
+    animation: blink 1s infinite;
+}
+
+@keyframes blink {
+
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.3;
+    }
+}
+
+/* New Filter Stats Styling */
+.filter-stats {
+    display: flex;
+    gap: 20px;
+    margin-left: auto;
+    align-items: center;
+}
+
+.stat-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 10px;
+}
+
+.stat-label {
+    color: #888;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.stat-value {
+    color: #00d4ff;
+    font-weight: bold;
+    font-size: 1.1rem;
+    margin-left: 5px;
+}
+
+/* =========================================
+   New Styles for Rich IP Data
+   ========================================= */
+
+/* Tags (Proxy, VPN, etc.) */
+.tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-right: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.tag-proxy {
+    background: rgba(255, 68, 68, 0.2);
+    color: #ff4444;
+    border-color: rgba(255, 68, 68, 0.3);
+}
+
+.tag-hosting {
+    background: rgba(255, 170, 0, 0.2);
+    color: #ffaa00;
+    border-color: rgba(255, 170, 0, 0.3);
+}
+
+.tag-safe {
+    background: rgba(0, 255, 136, 0.2);
+    color: #00ff88;
+    border-color: rgba(0, 255, 136, 0.3);
+}
+
+.tag-anycast {
+    background: rgba(0, 212, 255, 0.2);
+    color: #00d4ff;
+    border-color: rgba(0, 212, 255, 0.3);
+}
+
+.tag-mobile {
+    background: rgba(255, 0, 255, 0.2);
+    color: #ff00ff;
+    border-color: rgba(255, 0, 255, 0.3);
+}
+
+.tag-vpn {
+    background: rgba(147, 112, 219, 0.2);
+    color: #9370db;
+    border-color: rgba(147, 112, 219, 0.3);
+}
+
+/* Risk Score Bar */
+.risk-container {
+    width: 100%;
+    min-width: 60px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.risk-bar {
+    flex: 1;
+    height: 6px;
+    background: #1a1a3a;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.risk-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.3s ease;
+}
+
+.risk-text {
+    font-size: 0.85rem;
+    font-weight: bold;
+    min-width: 30px;
+    text-align: right;
+}
+
+/* Risk Score Colors */
+.risk-low {
+    color: #00ff88;
+}
+
+.risk-med {
+    color: #ffcc00;
+}
+
+.risk-high {
+    color: #ff4444;
+}

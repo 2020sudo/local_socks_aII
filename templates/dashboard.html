@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <!-- Auto refresh removed by user request -->
+    <title>Proxy Pool Dashboard</title>
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.0.0/css/flag-icons.min.css">
+    <link rel="icon" href="/static/favicon.ico" type="image/x-icon">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+
+<body>
+    <h1>
+        <span class="live"></span>
+        Proxy Pool Dashboard
+        <span class="refresh-info">Manual refresh</span>
+    </h1>
+
+    <div id="toast">Copied to clipboard!</div>
+
+    <div class="dashboard-top">
+
+
+        <div class="map-container">
+            <div class="country-cards" id="country-cards">
+                <!-- Country cards will be loaded dynamically -->
+                <div class="loading-map">Loading country stats...</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="filter-bar">
+        <div class="filter-group">
+            <label>Country</label>
+            <select id="countryFilter" onchange="filterProxies()">
+                <option value="">All Countries</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label>ISP</label>
+            <input type="text" id="ispFilter" onkeyup="filterProxies()" placeholder="Search ISP...">
+        </div>
+
+        <div class="filter-group">
+            <label>Max Latency</label>
+            <select id="latencyFilter" onchange="filterProxies()">
+                <option value="">Any</option>
+                <option value="500">&lt; 500ms</option>
+                <option value="1000">&lt; 1000ms</option>
+                <option value="2000">&lt; 2000ms</option>
+                <option value="3000">&lt; 3000ms</option>
+            </select>
+        </div>
+
+        <div class="filter-status">
+            <span id="matchCount">{{ proxies|length }}</span>/{{ proxies|length }} shown
+        </div>
+
+        <button class="test-all-btn" onclick="testAllProxies()">
+            🔄 Test All
+        </button>
+
+        <div class="filter-stats">
+            <div class="stat-item">
+                <span class="stat-label">Active Proxies</span>
+                <span class="stat-value">{{ stats.total }}</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Avg Latency</span>
+                <span class="stat-value">{{ stats.avg_latency }}ms</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Countries</span>
+                <span class="stat-value">{{ stats.countries | length }}</span>
+            </div>
+        </div>
+    </div>
+
+    <table id="proxyTable">
+        <thead>
+            <tr>
+                <th class="sortable" onclick="sortTable(0)">Port</th>
+                <th class="sortable" onclick="sortTable(1)">IP Address</th>
+                <th class="sortable" onclick="sortTable(2)">Country</th>
+                <th class="sortable" onclick="sortTable(3)">City</th>
+                <th class="sortable" onclick="sortTable(4)">ISP</th>
+                <th class="sortable" onclick="sortTable(5)">Tags</th>
+                <th class="sortable" onclick="sortTable(6)">Risk Score</th>
+                <th class="sortable" onclick="sortTable(7)">Latency</th>
+                <th class="sortable" onclick="sortTable(8)">Proxy URL</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for proxy in proxies %}
+            <tr class="proxy-row" data-country="{{ proxy.country }}" data-isp="{{ (proxy.isp or '')|lower }}"
+                data-latency="{{ proxy.latency }}">
+                <td title="Double click to copy">
+                    <span class="copyable" ondblclick="copyToClipboard(this)">{{ proxy.port }}</span>
+                </td>
+                <td title="Double click to copy">
+                    <code class="copyable" ondblclick="copyToClipboard(this)">{{ proxy.ip }}</code>
+                </td>
+                <td data-country="{{ proxy.country }}">
+                    <span class="fi fi-{{ proxy.country_code|lower }}"></span>
+                    {{ proxy.country }}
+                </td>
+                <td>{{ proxy.city or 'N/A' }}</td>
+                <td data-isp="{{ (proxy.isp or '')|lower }}">
+                    <span title="Double click to copy" class="copyable" ondblclick="copyToClipboard(this)">{{ (proxy.isp
+                        or 'N/A')[:25] }}</span>
+                </td>
+                <!-- New: Tags Column -->
+                <td>
+                    {% if proxy.is_anycast %}
+                    <span class="tag tag-anycast">ANYCAST</span>
+                    {% endif %}
+                    {% if proxy.is_proxy %}
+                    <span class="tag tag-proxy">PROXY</span>
+                    {% endif %}
+                    {% if proxy.is_vpn %}
+                    <span class="tag tag-vpn">VPN</span>
+                    {% endif %}
+                    {% if proxy.is_hosting %}
+                    <span class="tag tag-hosting">HOSTING</span>
+                    {% endif %}
+                    {% if proxy.is_mobile %}
+                    <span class="tag tag-mobile">MOBILE</span>
+                    {% endif %}
+                    {% if not proxy.is_proxy and not proxy.is_hosting and not proxy.is_vpn and proxy.provider == 'IPIP0
+                    (Unofficial)' %}
+                    <span class="tag tag-safe">RESIDENTIAL</span>
+                    {% endif %}
+                </td>
+
+                <!-- New: Risk Score Column -->
+                <td data-value="{{ proxy.risk_score or 0 }}">
+                    {% if proxy.risk_score is not none %}
+                    {% set score = proxy.risk_score %}
+                    {% set color = '#00ff88' %}
+                    {% if score > 60 %}{% set color = '#ff4444' %}
+                    {% elif score > 30 %}{% set color = '#ffcc00' %}
+                    {% endif %}
+
+                    <div class="risk-container" title="Risk Score: {{ score }}/100">
+                        <div class="risk-bar">
+                            <div class="risk-fill" style="width: {{ score }}%; background: {{ color }}"></div>
+                        </div>
+                        <span class="risk-text" style="color: {{ color }}">{{ score }}%</span>
+                    </div>
+                    {% else %}
+                    <span style="color: #666; font-size: 0.8rem;">N/A</span>
+                    {% endif %}
+                </td>
+
+                <td class="{% if proxy.latency < 1000 %}good{% elif proxy.latency < 2000 %}medium{% else %}slow{% endif %}"
+                    data-latency="{{ proxy.latency }}">
+                    {{ proxy.latency }}ms
+                </td>
+                <td title="Double click to copy">
+                    <code class="copyable" ondblclick="copyToClipboard(this)">127.0.0.1:{{ proxy.port }}</code>
+                </td>
+                <td>
+                    <button class="test-btn" data-port="{{ proxy.port }}" onclick="testSingleProxy(this)">
+                        ⚡ Test
+                    </button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <p class="footer">
+        Last updated: {{ current_time }} |
+        <a href="/">API Docs</a> |
+        <a href="/reload">Reload Pool</a>
+    </p>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // 初始化所有国家选项
+            const rows = document.querySelectorAll('.proxy-row');
+            const countries = new Set();
+
+            rows.forEach(row => {
+                const country = row.getAttribute('data-country');
+                if (country) countries.add(country);
+            });
+
+            const select = document.getElementById('countryFilter');
+            [...countries].sort().forEach(country => {
+                const option = document.createElement('option');
+                option.value = country;
+                option.textContent = country;
+                select.appendChild(option);
+            });
+        });
+
+        function filterProxies() {
+            const countryFilter = document.getElementById('countryFilter').value; // 这里不转小写，保持原样匹配
+            const ispFilter = document.getElementById('ispFilter').value.toLowerCase();
+            const latencyFilter = document.getElementById('latencyFilter').value;
+
+            const rows = document.querySelectorAll('.proxy-row');
+            let visibleCount = 0;
+
+            rows.forEach(row => {
+                const rowCountry = row.getAttribute('data-country');
+                const rowIsp = row.getAttribute('data-isp');
+                const rowLatency = parseInt(row.getAttribute('data-latency'));
+
+                let show = true;
+
+                if (countryFilter && rowCountry !== countryFilter) show = false;
+                if (ispFilter && !rowIsp.includes(ispFilter)) show = false;
+                if (latencyFilter && rowLatency > parseInt(latencyFilter)) show = false;
+
+                row.style.display = show ? '' : 'none';
+                if (show) visibleCount++;
+            });
+
+
+            document.getElementById('matchCount').textContent = visibleCount;
+        }
+
+        async function copyToClipboard(element) {
+            const text = element.innerText;
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast(`Copied: ${text}`);
+            } catch (err) {
+                console.error('Failed to copy: ', err);
+                // Fallback for older browsers
+                const textArea = document.createElement("textarea");
+                textArea.value = text;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand("copy");
+                document.body.removeChild(textArea);
+                showToast(`Copied: ${text}`);
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'show';
+            setTimeout(() => { toast.className = toast.className.replace('show', ''); }, 3000);
+        }
+
+        // 单个代理测试
+        async function testSingleProxy(button) {
+            const port = button.getAttribute('data-port');
+            const row = button.closest('tr');
+            const latencyCell = row.querySelector('[data-latency]');
+
+            // 设置加载状态
+            button.disabled = true;
+            button.innerHTML = '⏳...';
+            latencyCell.innerHTML = '<span class="loading">Testing...</span>';
+
+            try {
+                const response = await fetch(`/test/${port}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    // 更新延迟显示
+                    let className = 'slow';
+                    if (data.latency < 1000) className = 'good';
+                    else if (data.latency < 2000) className = 'medium';
+
+                    latencyCell.className = className;
+                    latencyCell.setAttribute('data-latency', data.latency);
+                    latencyCell.innerHTML = `${data.latency}ms`;
+                    showToast(`✅ Port ${port}: ${data.latency}ms`);
+                } else {
+                    latencyCell.className = 'slow';
+                    latencyCell.innerHTML = '❌ Failed';
+                    showToast(`❌ Port ${port}: ${data.error}`);
+                }
+            } catch (err) {
+                latencyCell.innerHTML = '❌ Error';
+                showToast(`❌ Network error`);
+            }
+
+            // 恢复按钮
+            button.disabled = false;
+            button.innerHTML = '⚡ Test';
+        }
+
+        // 批量测试所有代理
+        async function testAllProxies() {
+            const testAllBtn = document.querySelector('.test-all-btn');
+            const allButtons = document.querySelectorAll('.test-btn');
+
+            // 设置加载状态
+            testAllBtn.disabled = true;
+            testAllBtn.innerHTML = '⏳ Testing...';
+
+            // 禁用所有单个测试按钮
+            allButtons.forEach(btn => {
+                btn.disabled = true;
+                btn.innerHTML = '⏳...';
+            });
+
+            // 设置所有延迟单元格为加载状态
+            document.querySelectorAll('[data-latency]').forEach(cell => {
+                cell.innerHTML = '<span class="loading">...</span>';
+            });
+
+            try {
+                const response = await fetch('/test/all');
+                const data = await response.json();
+
+                // 更新每个代理的延迟
+                data.results.forEach(result => {
+                    const row = document.querySelector(`button[data-port="${result.port}"]`)?.closest('tr');
+                    if (row) {
+                        const latencyCell = row.querySelector('[data-latency]');
+                        if (result.success) {
+                            let className = 'slow';
+                            if (result.latency < 1000) className = 'good';
+                            else if (result.latency < 2000) className = 'medium';
+
+                            latencyCell.className = className;
+                            latencyCell.setAttribute('data-latency', result.latency);
+                            latencyCell.innerHTML = `${result.latency}ms`;
+                        } else {
+                            latencyCell.className = 'slow';
+                            latencyCell.innerHTML = '❌ Failed';
+                        }
+                    }
+                });
+
+                showToast(`✅ Tested ${data.total} proxies, ${data.success_count} active`);
+            } catch (err) {
+                showToast(`❌ Test failed: Network error`);
+            }
+
+            // 恢复所有按钮
+            testAllBtn.disabled = false;
+            testAllBtn.innerHTML = '🔄 Test All';
+            allButtons.forEach(btn => {
+                btn.disabled = false;
+                btn.innerHTML = '⚡ Test';
+            });
+        }
+
+        // Leaflet Map Initialization
+        // Load country coordinates
+        $.getScript('/static/js/country_coords.js', function () {
+            $(document).ready(function () {
+                // Initialize map centered on world
+                const map = L.map('country-cards', {
+                    center: [20, 0],
+                    zoom: 2,
+                    zoomControl: false,
+                    attributionControl: false
+                });
+
+                // Add dark theme tiles (CartoDB Dark Matter)
+                L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                    maxZoom: 19
+                }).addTo(map);
+
+                // Fetch real stats and add markers
+                $.get('/api/country-stats', function (data) {
+                    const countryNames = {
+                        'JP': 'Japan', 'US': 'United States', 'DE': 'Germany',
+                        'GB': 'United Kingdom', 'FR': 'France', 'CA': 'Canada',
+                        'AU': 'Australia', 'SG': 'Singapore', 'HK': 'Hong Kong',
+                        'KR': 'South Korea', 'NL': 'Netherlands', 'CH': 'Switzerland',
+                        'SE': 'Sweden', 'NO': 'Norway', 'FI': 'Finland',
+                        'IT': 'Italy', 'ES': 'Spain', 'BR': 'Brazil',
+                        'IN': 'India', 'RU': 'Russia', 'CN': 'China'
+                    };
+
+                    Object.entries(data).forEach(([code, count]) => {
+                        const coords = countryCoords[code];
+                        if (coords) {
+                            // Circle marker size based on count
+                            // Base size 8, add 2px for each proxy, max 30
+                            const radius = Math.min(8 + (count * 2), 30);
+
+                            const marker = L.circleMarker(coords, {
+                                radius: radius,
+                                fillColor: "#00ff88",
+                                color: "#fff",
+                                weight: 1,
+                                opacity: 1,
+                                fillOpacity: 0.7
+                            }).addTo(map);
+
+                            const name = countryNames[code] || code;
+                            marker.bindPopup(`<b>${name}</b><br>${count} proxy${count > 1 ? 's' : ''}`);
+
+                            marker.on('mouseover', function (e) {
+                                this.openPopup();
+                            });
+
+                            marker.on('click', function (e) {
+                                filterByCountry(name);
+                            });
+                        }
+                    });
+                });
+            });
+        });
+
+        // 点击国家卡片筛选
+        function filterByCountry(countryName) {
+            document.getElementById('countryFilter').value = countryName;
+            filterProxies();
+            showToast(`Filtered: ${countryName}`);
+        }
+
+        // Table Sorting Logic
+        let currentSort = { column: -1, direction: 'asc' };
+
+        function sortTable(columnIndex) {
+            const table = document.getElementById("proxyTable");
+            const tbody = table.tBodies[0];
+            const rows = Array.from(tbody.rows);
+            const th = table.tHead.rows[0].cells[columnIndex];
+
+            // Toggle direction
+            if (currentSort.column === columnIndex) {
+                currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+            } else {
+                currentSort.direction = 'asc';
+                currentSort.column = columnIndex;
+            }
+
+            // Update UI Icons
+            document.querySelectorAll('th.sortable').forEach(el => el.className = 'sortable');
+            th.className = `sortable ${currentSort.direction}`;
+
+            const directionMultiplier = currentSort.direction === 'asc' ? 1 : -1;
+
+            rows.sort((a, b) => {
+                const aVal = getCellValue(a, columnIndex);
+                const bVal = getCellValue(b, columnIndex);
+
+                return compareValues(aVal, bVal) * directionMultiplier;
+            });
+
+            // Re-append sorted rows
+            rows.forEach(row => tbody.appendChild(row));
+        }
+
+        function getCellValue(row, index) {
+            const cell = row.cells[index];
+            // Prioritize data-value or data-latency attribute
+            if (cell.getAttribute('data-value')) return parseFloat(cell.getAttribute('data-value'));
+            if (cell.getAttribute('data-latency')) return parseFloat(cell.getAttribute('data-latency'));
+
+            // Text content fallback
+            return cell.innerText.trim();
+        }
+
+        function compareValues(a, b) {
+            // Check for IP Address (heuristic: 4 parts, numeric)
+            if (isIP(a) && isIP(b)) {
+                return compareIPs(a, b);
+            }
+
+            // Numeric comparison
+            if (!isNaN(parseFloat(a)) && !isNaN(parseFloat(b)) && isFinite(a) && isFinite(b)) {
+                return parseFloat(a) - parseFloat(b);
+            }
+
+            // String comparison
+            return a.localeCompare(b);
+        }
+
+        function isIP(str) {
+            return /^(\d{1,3}\.){3}\d{1,3}$/.test(str);
+        }
+
+        function compareIPs(a, b) {
+            const numA = a.split(".").map(Number);
+            const numB = b.split(".").map(Number);
+
+            for (let i = 0; i < 4; i++) {
+                if (numA[i] !== numB[i]) return numA[i] - numB[i];
+            }
+            return 0;
+        }
+    </script>
+</body>
+
+</html>

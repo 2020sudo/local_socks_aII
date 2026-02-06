@@ -1,0 +1,43 @@
+/* Simplified world map SVG - main countries only */
+.world-map-svg {
+    width: 100%;
+    height: 100%;
+}
+
+.world-map-svg path {
+    fill: #2a2a4a;
+    stroke: #1a1a3a;
+    stroke-width: 0.5;
+    transition: all 0.2s;
+}
+
+.world-map-svg path:hover {
+    fill-opacity: 0.8;
+    cursor: pointer;
+}
+
+.world-map-svg path.has-proxies {
+    fill: #00cc66;
+}
+
+.world-map-svg path.has-proxies:hover {
+    fill: #00ff88;
+}
+
+.map-tooltip {
+    position: absolute;
+    background: linear-gradient(135deg, #0a0a1a 0%, #1a1a3a 100%);
+    border: 1px solid #00ff88;
+    border-radius: 8px;
+    padding: 8px 12px;
+    color: #fff;
+    font-size: 0.85rem;
+    pointer-events: none;
+    z-index: 1000;
+    display: none;
+    box-shadow: 0 4px 15px rgba(0, 255, 136, 0.3);
+}
+
+.map-tooltip.show {
+    display: block;
+}
